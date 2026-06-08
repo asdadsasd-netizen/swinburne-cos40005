@@ -1,0 +1,160 @@
+PRESENTATION SLIDES CONTENT BREAKDOWN
+
+
+Slide 9 notes( our solution for scheduling optimization)	:
+
+Backtracking:
+Checks every possible combination one at a time.
+If it finds a conflict, it goes back and tries a new option.
+Good For: Smaller problems (but can be slow for big ones).
+-------------------
+Genetic Algorithms:
+Mimics evolution: starts with random schedules and improves them step by step.
+Combines and mutates schedules until it finds the best one.
+Good For: Large or complex problems.
+--------------------
+Linear Programming:
+Uses math to calculate the best solution directly.
+Very fast and efficient for problems with many constraints.
+Good For: Real-time scheduling.
+
+Slides 10 notes ( i think you can just speak the content of slides)
+
+Slide 11 notes ( our solution for real time data sync):
+
+workflow( how it will processing): 
+User makes a change (e.g., booking a court).
+System checks the data version in PostgreSQL:
+If no conflict: Commit the change and notify other users via WebSocket.
+If conflict: Notify the user to refresh or resolve the conflict manually.
+Retry mechanism ensures smoother handling of temporary issues.
+
+Benefits:
+
+Prevents double-booking or overwriting data.
+Ensures data accuracy and consistency across devices.
+
+
+Slide 12 notes( example of how PostgreSQL handling data integrity):
+
+left diagram:
+When multiple users or processes try to modify the same data concurrently without proper controls, it can lead to data inconsistency. For example:
+User A and User B make conflicting changes to the same data.
+Without mechanisms to manage access, the database might end up with flawed or incomplete data.
+
+right diagram:
+The diagram illustrates how PostgreSQL prevents inconsistencies and ensures data integrity by isolating transactions and controlling concurrent access using locks or MVCC mechanisms.
+
+Slide 13 notes (comparison between REST API and WebSocket):
+
+
+REST API:
+Explanation: client sends a request (e.g., GET or POST) to the server, and the server responds with data. This is a single-response model.
+
+Limitation: For real-time updates, the client must repeatedly send requests (polling) to check for new data, which is inefficient and introduces delays.
+----------------------------------------------------------------------
+WebSocket:
+Explanation: A WebSocket establishes a constant connection between the client and server after the initial handshake (a single request). Once connected, both the client and server can send messages to each other at any time without needing to re-establish the connection.
+
+Real-time updates: The server can push updates instantly to the client as soon as new data is available, enabling real-time communication.
+
+
+=>  Eliminates the overhead of repeated HTTP requests, maintains a continuous connection, reducing the need for repeated requests.
+ 
+
+Slide 14 notes ( How WebSocket and PostgreSQL collab with Supabase):
+
+Workflow:
+Step 1: Client sends an update via WebSocket.
+Step 2: Server processes the change in PostgreSQL, ensuring no conflicts using optimistic locking.
+Step 3: Updates are broadcast to all clients using WebSocket.
+Step 4: If a conflict arises, the system resolves it using retries or user notifications.
+
+
+Slide 15 notes ( i think you can also just says those slide content):
+
+Slide 16-17 notes:
+1.Spatial Indexing:
+R-Trees:
+Definition: A tree data structure used to store spatial objects (like court locations) in a way that makes searching for nearby courts efficient.
+
+Functionality:
+Groups nearby locations into rectangles called "bounding boxes."
+When searching for a nearby court, the algorithm only checks the bounding boxes near the user’s location, instead of scanning all courts.
+
+Example:
+If there are 1,000 courts, instead of checking all 1,000, R-Trees narrow the search to only a few groups of courts nearby.
+----------------------------------------------------
+2.Clustering:
+K-Means Clustering:
+Definition: A machine learning algorithm that groups data points (e.g., court locations) into a fixed number of clusters.
+
+Functionality:
+Selects a number of “centers” (e.g., clusters of courts).
+Assigns each court to the nearest cluster.
+Adjusts the cluster centers until courts are grouped in the most logical way.
+
+Example:
+Courts in District A form one cluster, courts in District B form another cluster, and so on. On the map, users see a single marker for each cluster, which expands when clicked.
+////////////////////////////////////////////
+
+DBSCAN (Density-Based Spatial Clustering of Applications with Noise):
+Definition: A more advanced clustering algorithm that groups data points based on their density.
+
+Functionality:
+Courts that are near each other form dense clusters.
+Isolated courts (e.g., far from others) are marked as “outliers” or noise.
+
+Example:
+Courts in a busy area (e.g., downtown) are grouped into dense clusters, while a court in a remote suburb may stand alone.
+--------------------------------------------------
+3.Routing
+Dijkstra's Algorithm:
+
+Definition: A graph-based algorithm that finds the shortest path between two points.
+
+Functionality:
+Treats the map as a graph where locations are nodes, and roads are edges with weights (e.g., time or distance).
+Starts at the user’s location and explores all possible paths to the destination, always choosing the shortest path.
+
+Example:
+If a player wants to travel from their home to Court A, Dijkstra’s algorithm calculates the shortest route based on road distance.
+////////////////////////////////////////
+
+A Algorithm* (A-Star):
+
+Definition: An improvement over Dijkstra’s algorithm that uses a heuristic to estimate the distance to the destination.
+
+Functionality:
+Combines the actual distance traveled so far with an estimate of the distance remaining.
+Prioritizes the most promising paths, making it faster than Dijkstra’s.
+
+Example:
+If Court A is 3 km away, A* uses both road distance and estimated travel time to suggest the fastest route.
+
+
+----------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+PostgreSQL TECHNICAL EXLAIN IF BENG ASKED ( just in case):
+
+ 
+
+
+PostgreSQL ensures data integrity through transactions and locking mechanisms:
+
+ACID Compliance: PostgreSQL follows the Atomicity, Consistency, Isolation, and Durability (ACID) principles for transactions. This ensures that all operations within a transaction succeed or fail as a unit.
+
+MVCC (Multi-version Concurrency Control):
+PostgreSQL uses MVCC to manage concurrent transactions.
+Each transaction sees a consistent snapshot of the database, isolating it from the effects of other ongoing transactions.
+Instead of locking data, old data versions are retained, allowing reads to continue while writes happen.
+
+Locks:
+In cases where conflicts cannot be resolved by MVCC (e.g., two transactions updating the same row), PostgreSQL applies locks to ensure only one transaction makes changes at a time.
+Version Control in PostgreSQL:
+
+PostgreSQL tracks changes to data using transaction IDs and retains old versions of rows in its storage system.
+This allows features like:
+Point-in-Time Recovery (PITR): Restoring the state of the database to a specific moment.
+Audit Logs: Tracking changes made to data for historical or debugging purposes.
